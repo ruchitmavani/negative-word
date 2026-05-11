@@ -1,0 +1,133 @@
+Option Explicit
+
+Private Const API_URL As String = "http://192.168.29.44:3000/api/log"
+Private Const API_TOKEN As String = "" ' Optional: inject dynamically
+
+Sub AddFeedback()
+    On Error GoTo ErrorHandler
+    
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Sheets("Sheet1")
+    
+    If ActiveCell.Row < 2 Then
+        MsgBox "Please select a valid data row.", vbExclamation
+        Exit Sub
+    End If
+    
+    Dim rowId As String
+    rowId = ws.Cells(ActiveCell.Row, 1).Value
+    
+    If rowId = "" Then
+        MsgBox "Row ID is missing.", vbExclamation
+        Exit Sub
+    End If
+    
+    Dim feedback As String
+    feedback = InputBox("Enter feedback for Row ID: " & rowId, "Add Feedback")
+    
+    If Trim(feedback) = "" Then Exit Sub
+    
+    Dim json As String
+    json = BuildJSON(rowId, feedback)
+    
+    Dim response As String
+    response = SendPOST(API_URL, json)
+    
+    ' Write to sheet
+    ws.Cells(ActiveCell.Row, 4).Value = feedback
+    ws.Cells(ActiveCell.Row, 5).Value = "Submitted"
+    
+    ' Log locally
+    LogFeedback rowId, feedback, response
+    
+    MsgBox "Feedback submitted successfully.", vbInformation
+    Exit Sub
+
+ErrorHandler:
+    MsgBox "Error: " & Err.Description, vbCritical
+End Sub
+
+
+Function BuildJSON(rowId As String, feedback As String) As String
+    BuildJSON = "{""rowId"":""" & EscapeJSON(rowId) & """,""feedback"":""" & EscapeJSON(feedback) & """}"
+End Function
+
+
+Function EscapeJSON(str As String) As String
+    str = Replace(str, """", "\""")
+    str = Replace(str, vbCrLf, "\n")
+    str = Replace(str, vbLf, "\n")
+    EscapeJSON = str
+End Function
+
+
+Function SendPOST(url As String, body As String) As String
+    On Error GoTo ErrorHandler
+
+#If Mac Then
+    
+     Dim escapedBody As String
+    escapedBody = Replace(body, """", "\""") ' escape double quotes
+    
+    Dim cmd As String
+    cmd = "printf %s " & Chr(34) & escapedBody & Chr(34) & _
+          " | curl -s -X POST -H ""Content-Type: application/json"" --data-binary @- " & url
+    
+    Dim appleScript As String
+    appleScript = "do shell script " & Chr(34) & cmd & Chr(34)
+    
+    SendPOST = MacScript(appleScript)
+
+#Else
+    ' ===== WINDOWS VERSION =====
+    
+    Dim http As Object
+    
+    On Error Resume Next
+    Set http = CreateObject("MSXML2.XMLHTTP.6.0")
+    
+    If http Is Nothing Then
+        Set http = CreateObject("MSXML2.XMLHTTP.3.0")
+    End If
+    
+    If http Is Nothing Then
+        Set http = CreateObject("WinHttp.WinHttpRequest.5.1")
+    End If
+    
+    On Error GoTo ErrorHandler
+    
+    If http Is Nothing Then
+        SendPOST = "ERROR: Cannot create HTTP object"
+        Exit Function
+    End If
+    
+    http.Open "POST", url, False
+    http.setRequestHeader "Content-Type", "application/json"
+    http.setRequestHeader "Accept", "application/json"
+    
+    http.Send body
+    
+    SendPOST = "STATUS: " & http.Status & " | " & http.responseText
+
+#End If
+
+    Exit Function
+
+ErrorHandler:
+    SendPOST = "ERROR: " & Err.Number & " - " & Err.Description
+End Function
+
+Sub LogFeedback(rowId As String, feedback As String, response As String)
+    Dim ws As Worksheet
+    Set ws = ThisWorkbook.Sheets("Feedback_Log")
+    
+    Dim nextRow As Long
+    nextRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row + 1
+    
+    ws.Cells(nextRow, 1).Value = Now
+    ws.Cells(nextRow, 2).Value = rowId
+    ws.Cells(nextRow, 3).Value = feedback
+    ws.Cells(nextRow, 4).Value = "Submitted"
+    ws.Cells(nextRow, 5).Value = response
+End Sub
+

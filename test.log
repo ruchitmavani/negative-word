@@ -1,0 +1,16 @@
+[2026-04-30T04:47:16.827Z] 
+[2026-04-30T04:56:54.472Z] {"rowId":"1","feedback":"test"}
+[2026-04-30T05:24:21.921Z] {"rowId":"1","feedback":"kkl"}
+[2026-04-30T05:27:26.393Z] {"rowId":"1","feedback":"jkl"}
+[2026-04-30T05:28:10.458Z] {"rowId":"2","feedback":"jkl"}
+[2026-04-30T06:08:19.557Z] {"rowId":"2","feedback":"445"}
+[2026-04-30T11:22:57.852Z] {"rowId":"2","feedback":"hhh"}
+[2026-04-30T12:39:45.212Z] {"rowId":"2","feedback":"not good"}
+[2026-05-01T12:54:10.776Z] {"rowId":"1","feedback":"hi","row":"4","column":"7","columns":["1","Google「三田証券」","3","日本経済新聞","https://www.nikkei.com/..."]}
+[2026-05-01T12:55:00.966Z] {"rowId":"1","feedback":"hhi","row":"4","column":"7","columns":["1","Google「三田証券」","3","hi","Submitted"]}
+[2026-05-01T12:56:35.080Z] {"rowId":"1","feedback":"hi","row":"4","column":"7","columns":["1","Google「三田証券」","3","hhi"]}
+[2026-05-01T12:56:59.443Z] {"rowId":"1","feedback":"hi","row":"4","column":"7","columns":["1","Google「三田証券」","3","hi"]}
+[2026-05-01T13:05:56.510Z] {"rowId":"1","feedback":"hi","row":"4","column":"7","columns":["1","Google「三田証券」","3","hi"]}
+[2026-05-01T13:06:03.488Z] {"rowId":"1","feedback":"jj","row":"4","column":"7","columns":["1","Google「三田証券」","3","hi"]}
+[2026-05-01T13:07:46.303Z] {"rowId":"1","feedback":"hi","row":"4","column":"7","columns":["1","Google「三田証券」","3","jj"]}
+[2026-05-04T13:26:54.658Z] {"rowId":"1","feedback":"hi","row":"2","column":"9","columns":["1","Google「三田証券」","1","三田証券株式会社"]}
